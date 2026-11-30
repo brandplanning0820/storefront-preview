@@ -448,7 +448,8 @@ function showCatalogResults(term, remember = true) {
 }
 
 function positionSearchPanel() {
-  searchPanel.style.setProperty('--search-top', Math.max(0, siteHeader.getBoundingClientRect().bottom) + 'px');
+  const anchor = matchMedia('(max-width: 520px)').matches ? searchLaunch : siteHeader;
+  searchPanel.style.setProperty('--search-top', Math.max(0, anchor.getBoundingClientRect().bottom) + 'px');
 }
 
 function updateSiteHeader() {
@@ -574,7 +575,7 @@ function renderRecentlyViewedProducts(list, empty) {
 function openSearch() {
   searchInput.value = '';
   showSearchOverview();
-  setMobileNav(false);
+  closeNavOverlays();
   positionSearchPanel();
   searchPanel.returnValue = '';
   searchPanel.showModal();
@@ -631,8 +632,8 @@ searchPanel.addEventListener('close', () => {
 });
 const languageSwitch = document.getElementById('language-switch');
 const languageToggle = languageSwitch.querySelector('summary');
-const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
 const siteNav = document.getElementById('site-nav');
+const siteNavLinks = siteNav.querySelectorAll('a');
 const weeklyNavLink = document.getElementById('weekly-nav-link');
 const weeklyNavTooltip = document.getElementById('weekly-nav-tooltip');
 const arrivalsMenu = document.getElementById('arrivals-menu');
@@ -716,19 +717,14 @@ function positionNavOverlays() {
 
 window.addEventListener('scroll', positionNavOverlays, { passive: true });
 window.addEventListener('resize', positionNavOverlays);
-siteNav.addEventListener('scroll', positionNavOverlays, { passive: true });
 
-function setMobileNav(open) {
-  siteHeader.classList.toggle('is-menu-open', open);
-  mobileMenuToggle.setAttribute('aria-expanded', String(open));
-  if (!open) {
-    setArrivalsMenu(false);
-    setWeeklyTooltip(false);
-  }
+function closeNavOverlays() {
+  setArrivalsMenu(false);
+  setWeeklyTooltip(false);
 }
 
 languageSwitch.addEventListener('toggle', () => {
-  if (languageSwitch.open) setMobileNav(false);
+  if (languageSwitch.open) closeNavOverlays();
 });
 languageSwitch.querySelectorAll('[data-language]').forEach(button => {
   button.addEventListener('click', () => {
@@ -740,20 +736,12 @@ languageSwitch.querySelectorAll('[data-language]').forEach(button => {
     languageToggle.focus({ preventScroll: true });
   });
 });
-mobileMenuToggle.addEventListener('click', event => {
-  languageSwitch.open = false;
-  const open = !siteHeader.classList.contains('is-menu-open');
-  setMobileNav(open);
-  if (open && event.detail === 0) siteNav.querySelector('a').focus({ preventScroll: true });
-});
 siteNav.addEventListener('click', event => {
-  if (event.target.closest('a')) setMobileNav(false);
+  if (event.target.closest('a')) closeNavOverlays();
 });
-matchMedia('(max-width: 520px)').addEventListener('change', () => setMobileNav(false));
 document.addEventListener('click', event => {
   if (languageSwitch.open && !languageSwitch.contains(event.target)) languageSwitch.open = false;
   if (!arrivalsMenu.contains(event.target)) setArrivalsMenu(false);
-  if (!siteNav.contains(event.target) && !mobileMenuToggle.contains(event.target)) setMobileNav(false);
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
@@ -766,14 +754,11 @@ document.addEventListener('keydown', event => {
   } else if (languageSwitch.open) {
     languageSwitch.open = false;
     languageToggle.focus({ preventScroll: true });
-  } else if (siteHeader.classList.contains('is-menu-open')) {
-    setMobileNav(false);
-    mobileMenuToggle.focus({ preventScroll: true });
   }
 });
 
 function showAccount(title) {
-  setMobileNav(false);
+  closeNavOverlays();
   if (title === '로그인') {
     const form = document.getElementById('login-template').content.firstElementChild.cloneNode(true);
     form.addEventListener('submit', event => {
@@ -1686,6 +1671,18 @@ function updatePageTitle() {
   document.title = heading ? heading.textContent + ' | BRAND PLANNING' : language === 'en' ? 'BRAND PLANNING' : siteTitle;
 }
 
+function updateNavCurrent(pagePath, navigationPath) {
+  const [section, category] = navigationPath.split('/');
+  const sectionPath = brandRoutes.has(navigationPath) || navigationPath === '#catalog/max-mara' ? '#brands/all'
+    : ['#community', '#arrivals', '#magazine', '#notices'].includes(section) ? section + '/all' : navigationPath;
+  const arrivalsPath = section === '#arrivals' && category ? section + '/' + category : '';
+  for (const link of siteNavLinks) {
+    if (link.hash === pagePath) link.setAttribute('aria-current', 'page');
+    else if (link.hash === sectionPath || link.hash === arrivalsPath) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+
 function renderRoute(moveFocus = false) {
   const hash = location.hash;
   const checkout = checkoutFor(hash);
@@ -1790,6 +1787,9 @@ function renderRoute(moveFocus = false) {
       else if (!moveFocus && (!hash || hash === '#top')) window.scrollTo(0, 0);
     }
   }
+  const pagePath = hash.split('?')[0];
+  const navigationPath = product ? storeParent.hash.split('?')[0] : pagePath;
+  updateNavCurrent(pagePath, navigationPath);
   if (heading) {
     window.scrollTo(0, 0);
     if (moveFocus) heading.focus({ preventScroll: true });
