@@ -21,9 +21,9 @@
       }), { once: true });
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=subtotal-visual-spacing">
+  <link rel="stylesheet" href="styles.css?v=product-delivery-policy">
   <script src="catalog.js?v=inquiry-replies" defer></script>
-  <script src="app.js?v=constant-speed-back-to-top" defer></script>
+  <script src="app.js?v=product-delivery-policy" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-en="Skip to content">본문으로 바로가기</a>
@@ -291,6 +291,34 @@
             <ul id="detail-materials"></ul>
             <p class="detail-material-description" id="detail-material-description" hidden></p>
           </section>
+        </div>
+      </section>
+      <section class="detail-policy" id="detail-policy" aria-labelledby="detail-policy-title" hidden>
+        <h2 id="detail-policy-title" data-en="Shipping, exchanges and returns">배송·교환·반품 안내</h2>
+        <div class="detail-spec-content">
+          <section aria-labelledby="detail-delivery-title">
+            <h3 id="detail-delivery-title" data-en="Shipping">배송 안내</h3>
+            <ul data-policy-delivery="domestic" hidden>
+              <li data-en="This item is in stock in Korea and has passed customs clearance and local inspection. It is eligible for same-day dispatch.">사업자 통관과 국내 검수를 마친 국내 재고로, 당일출고 대상 상품입니다.</li>
+              <li data-en="Shipping is free and duties and taxes are included in the displayed price.">무료배송이며, 표시 가격에 관부가세가 포함되어 있습니다.</li>
+            </ul>
+            <ul data-policy-delivery="overseas" hidden>
+              <li data-en="After you order, we confirm stock with our overseas supplier. Delivery takes 3–4 weeks on average, and your order may be cancelled if the supplier runs out of stock.">주문 후 해외 거래처 재고를 확인해 발주합니다. 배송은 평균 3~4주가 걸리며, 현지 재고 사정에 따라 주문이 취소될 수 있습니다.</li>
+              <li data-en="Shipping is free. Brand Planning handles business customs clearance, and the displayed price includes duties and taxes. There is no need to enter a personal customs clearance code.">무료배송이며, 브랜드플래닝이 사업자 통관을 진행합니다. 표시 가격에 관부가세가 포함되어 있어 개인통관고유부호를 입력하실 필요가 없습니다.</li>
+            </ul>
+          </section>
+          <section aria-labelledby="detail-returns-title">
+            <h3 id="detail-returns-title" data-en="Exchanges and returns">교환·반품 안내</h3>
+            <ul>
+              <li data-en="For a change of mind or a size change, contact customer service within 7 days of receiving your item. Keep the item and all included accessories together.">단순 변심이나 사이즈 변경으로 교환·반품을 원하시면 수령 후 7일 이내에 고객센터로 접수해 주세요. 상품과 구성품을 함께 보관해 주세요.</li>
+              <li data-policy-delivery="overseas" data-en="Cancellation, exchange and return procedures for overseas items may vary depending on the order status, including whether we have placed the order with our supplier.">해외배송 상품은 현지 발주 여부 등 주문 진행 상태에 따라 취소·교환·반품 절차가 달라질 수 있습니다.</li>
+              <li data-en="Before sending the item back, check the return process and any applicable shipping charges with customer service. For a wrong or faulty item, let us know when you contact us.">반송 전에 접수 절차와 반송 비용을 확인해 주세요. 오배송이나 상품 하자가 있으면 접수할 때 함께 알려주세요.</li>
+            </ul>
+          </section>
+          <div class="detail-policy-contact">
+            <p><a href="tel:+821030865286" data-en="Customer service +82 10-3086-5286">고객센터 010-3086-5286</a><span data-en="Weekdays 10:00–18:00 (KST)">평일 10:00–18:00</span></p>
+            <a class="button outline" href="#inquiries/write/delivery" data-en="Shipping and returns inquiry">배송·교환 문의</a>
+          </div>
         </div>
       </section>
       <section class="detail-recent" id="detail-recent" aria-labelledby="detail-recent-heading" hidden>

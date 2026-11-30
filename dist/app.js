@@ -843,6 +843,8 @@ const detailCartLink = document.getElementById('detail-cart-link');
 const detailBuyNow = document.getElementById('detail-buy-now');
 const detailWishlistButtons = [...productPage.querySelectorAll('.detail-actions, .detail-inquiry-actions')]
   .map(actions => actions.appendChild(createWishlistButton()));
+const detailPolicy = document.getElementById('detail-policy');
+const detailPolicyVariants = detailPolicy.querySelectorAll('[data-policy-delivery]');
 const detailRecent = document.getElementById('detail-recent');
 const detailRecentProducts = document.getElementById('detail-recent-products');
 const skipLink = document.querySelector('.skip-link');
@@ -1289,6 +1291,8 @@ function showProduct(product, orderItem) {
   if (hasPrice) setPrice(price, product.price);
   document.getElementById('detail-deadline').hidden = !weeklyOfferIds.has(product.id);
   showProductSpecs(product);
+  detailPolicy.hidden = product.delivery !== 'domestic' && product.delivery !== 'overseas';
+  detailPolicyVariants.forEach(item => { item.hidden = item.dataset.policyDelivery !== product.delivery; });
   if (!hasPrice) return;
   if (orderItem) detailQuantity.value = orderItem.quantity;
   updateDetailSizeSystem(product);
