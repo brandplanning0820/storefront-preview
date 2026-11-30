@@ -805,8 +805,9 @@ html[lang="en"] .brand-letter a span[lang="ko"] { display: none; }
   font-size: .78125rem; font-weight: 680; line-height: 1.35;
 }
 .detail-total {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 10px;
-  border-top: 1px solid var(--line); padding-top: 15px;
+  --subtotal-spacing: 15px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--subtotal-spacing) 10px;
+  border-top: 1px solid var(--line); padding-top: var(--subtotal-spacing);
 }
 .dark { color: white; background: #24201c; }
 .dark:hover { background: #43372d; }
