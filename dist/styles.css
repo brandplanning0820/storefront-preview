@@ -78,7 +78,7 @@ img { display: block; max-width: 100%; }
 .navigation-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 23.6%); align-items: center; }
 .site-nav { min-width: 0; padding: 5px var(--nav-end-gap, 0px); font-weight: 620; }
 .site-nav-items {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr) repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr;
   gap: 1px; border: 1px solid var(--line); background: var(--line);
 }
 .site-nav-group { display: contents; }
@@ -99,7 +99,7 @@ img { display: block; max-width: 100%; }
 @media (width > 1350px) {
   .site-nav { --nav-end-gap: clamp(16px, calc(11vw - 142px), 80px); }
   .site-header.is-compact .site-nav { --nav-end-gap: clamp(8px, calc(6vw - 73px), 42px); }
-  .site-nav-items { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .site-nav-items { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(max-content, 1fr) repeat(4, minmax(0, 1fr)); }
 }
 .weekly-nav { display: grid; }
 .weekly-nav-tooltip { position: fixed; z-index: 12; padding: 3px 8px; border-radius: 5px; background: #302822; color: #fff; font-size: .75rem; font-weight: 620; line-height: 1.15; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 9px rgb(30 24 19 / .14); }
@@ -107,6 +107,9 @@ img { display: block; max-width: 100%; }
 .site-header.is-compact .weekly-nav-tooltip { padding-block: 2px; font-size: .6875rem; }
 .arrivals-menu { align-items: stretch; padding: 0; }
 .arrivals-menu > a { display: grid; min-width: 0; place-items: center; padding: 3px 0 3px 10px; }
+@media (width > 520px) {
+  .arrivals-menu > a { white-space: nowrap; }
+}
 .arrivals-menu-toggle { display: grid; flex: 0 0 20px; align-items: center; justify-items: start; padding-inline-start: 4px; }
 .arrivals-menu-toggle::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
 .arrivals-menu-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
