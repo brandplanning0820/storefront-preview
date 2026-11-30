@@ -784,6 +784,7 @@ document.addEventListener('click', event => {
 const home = document.getElementById('main');
 const homeMagazine = document.getElementById('magazine');
 const backToTop = document.getElementById('back-to-top');
+let backToTopScroll;
 const storePage = document.getElementById('store-page');
 const productPage = document.getElementById('product-page');
 const collectionPage = document.getElementById('collection-page');
@@ -1927,6 +1928,7 @@ function updateNavCurrent(pagePath, navigationPath) {
 }
 
 function renderRoute(moveFocus = false) {
+  backToTopScroll?.abort();
   const hash = location.hash;
   const checkout = checkoutFor(hash);
   const productId = hash.match(/^#product\/([0-9]+)$/)?.[1];
@@ -2069,6 +2071,34 @@ function updateBackToTop() {
   backToTop.toggleAttribute('hidden', home.hidden || homeMagazine.getBoundingClientRect().bottom > window.innerHeight / 2);
 }
 
+function scrollToTopAtConstantSpeed() {
+  backToTopScroll?.abort();
+  const startY = window.scrollY;
+  if (reducedMotion.matches || startY <= 0) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return;
+  }
+
+  const controller = new AbortController();
+  backToTopScroll = controller;
+  const startedAt = performance.now();
+  const pixelsPerMillisecond = 10;
+  const stop = () => controller.abort();
+  for (const eventType of ['wheel', 'pointerdown', 'keydown', 'popstate']) {
+    window.addEventListener(eventType, stop, { signal: controller.signal, passive: true });
+  }
+
+  function step(time) {
+    if (controller.signal.aborted) return;
+    const elapsed = Math.max(0, time - startedAt);
+    const top = Math.max(0, startY - elapsed * pixelsPerMillisecond);
+    window.scrollTo({ top, behavior: 'instant' });
+    if (top > 0) requestAnimationFrame(step);
+    else stop();
+  }
+  requestAnimationFrame(step);
+}
+
 window.addEventListener('scroll', updateBackToTop, { passive: true });
 window.addEventListener('resize', updateBackToTop);
 new ResizeObserver(updateBackToTop).observe(home);
@@ -2096,7 +2126,7 @@ document.addEventListener('click', event => {
   if (top) {
     if (link === backToTop) {
       if (event.detail === 0) siteHeader.querySelector('.brand-mark').focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      scrollToTopAtConstantSpeed();
     } else window.scrollTo(0, 0);
   } else {
     section.scrollIntoView();
