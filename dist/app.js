@@ -187,6 +187,7 @@ const temporarySavedLists = new Map();
 const wishlistKey = 'brandplanning-wishlist';
 const headerShell = document.querySelector('.site-header-shell');
 const siteHeader = headerShell.querySelector('.site-header');
+const compactMenuViewport = matchMedia('(max-width: 1350px)');
 
 function openPanel(title, contents, englishTitle = title) {
   setLocalized(panelTitle, title, englishTitle);
@@ -455,9 +456,14 @@ function positionSearchPanel() {
 function updateSiteHeader() {
   const compact = window.scrollY >= headerShell.offsetHeight;
   if (compact === siteHeader.classList.contains('is-compact')) return;
+  const menuHadFocus = compactMenuViewport.matches && siteNav.contains(document.activeElement);
+  const toggleHadFocus = document.activeElement === mobileMenuToggle;
+  if (compactMenuViewport.matches) closeNavOverlays();
   if (compact) headerShell.style.height = headerShell.offsetHeight + 'px';
   siteHeader.classList.toggle('is-compact', compact);
   if (!compact) headerShell.style.removeProperty('height');
+  if (compact && menuHadFocus) mobileMenuToggle.focus({ preventScroll: true });
+  if (!compact && toggleHadFocus) siteNavLinks[0].focus({ preventScroll: true });
   if (searchPanel.open) positionSearchPanel();
 }
 
@@ -632,6 +638,7 @@ searchPanel.addEventListener('close', () => {
 });
 const languageSwitch = document.getElementById('language-switch');
 const languageToggle = languageSwitch.querySelector('summary');
+const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
 const siteNav = document.getElementById('site-nav');
 const siteNavLinks = siteNav.querySelectorAll('a');
 const weeklyNavLink = document.getElementById('weekly-nav-link');
@@ -717,8 +724,12 @@ function positionNavOverlays() {
 
 window.addEventListener('scroll', positionNavOverlays, { passive: true });
 window.addEventListener('resize', positionNavOverlays);
+siteNav.addEventListener('scroll', positionNavOverlays, { passive: true });
+compactMenuViewport.addEventListener('change', closeNavOverlays);
 
 function closeNavOverlays() {
+  siteHeader.classList.remove('is-menu-open');
+  mobileMenuToggle.setAttribute('aria-expanded', 'false');
   setArrivalsMenu(false);
   setWeeklyTooltip(false);
 }
@@ -736,12 +747,25 @@ languageSwitch.querySelectorAll('[data-language]').forEach(button => {
     languageToggle.focus({ preventScroll: true });
   });
 });
+mobileMenuToggle.addEventListener('click', event => {
+  if (siteHeader.classList.contains('is-menu-open')) {
+    closeNavOverlays();
+    return;
+  }
+  languageSwitch.open = false;
+  siteHeader.classList.add('is-menu-open');
+  mobileMenuToggle.setAttribute('aria-expanded', 'true');
+  if (event.detail === 0) siteNavLinks[0].focus({ preventScroll: true });
+});
 siteNav.addEventListener('click', event => {
   if (event.target.closest('a')) closeNavOverlays();
 });
 document.addEventListener('click', event => {
   if (languageSwitch.open && !languageSwitch.contains(event.target)) languageSwitch.open = false;
   if (!arrivalsMenu.contains(event.target)) setArrivalsMenu(false);
+  if (siteHeader.classList.contains('is-menu-open') && !siteNav.contains(event.target) && !mobileMenuToggle.contains(event.target)) {
+    closeNavOverlays();
+  }
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
@@ -751,6 +775,9 @@ document.addEventListener('keydown', event => {
     if (hadFocus) arrivalsMenuToggle.focus({ preventScroll: true });
   } else if (!weeklyNavTooltip.hidden) {
     setWeeklyTooltip(false);
+  } else if (siteHeader.classList.contains('is-menu-open')) {
+    closeNavOverlays();
+    mobileMenuToggle.focus({ preventScroll: true });
   } else if (languageSwitch.open) {
     languageSwitch.open = false;
     languageToggle.focus({ preventScroll: true });
