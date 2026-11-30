@@ -21,7 +21,7 @@
       }), { once: true });
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=smooth-top-purchase-note">
+  <link rel="stylesheet" href="styles.css?v=purchase-badges">
   <script src="catalog.js?v=inquiry-replies" defer></script>
   <script src="app.js?v=smooth-top-purchase-note" defer></script>
 </head>
@@ -260,7 +260,9 @@
                 <input id="detail-quantity" name="quantity" type="number" value="1" min="1" max="20" required>
                 <button type="button" id="quantity-increase" aria-label="수량 늘리기" data-en-aria-label="Increase quantity">+</button>
               </div>
-              <p class="detail-purchase-note" data-en="Free shipping · Duties and taxes included">무료배송 · 관부가세 포함</p>
+              <p class="detail-purchase-note">
+                <span data-en="Free shipping">무료배송</span><span data-en="Duties and taxes included">관부가세 포함</span>
+              </p>
             </div>
             <div class="detail-total"><span data-en="Subtotal">상품 합계</span><strong id="detail-total" aria-live="polite"></strong></div>
             <div class="detail-actions">
