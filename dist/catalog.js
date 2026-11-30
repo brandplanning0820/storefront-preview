@@ -2435,6 +2435,10 @@ const INQUIRY_EXAMPLES = [
     title: '쿠치넬리 팬츠 사이즈 문의', titleEn: 'Cucinelli trousers sizing',
     text: '평소 이탈리아 48 사이즈를 입고 있는데 이 제품도 같은 사이즈로 보면 될까요?',
     textEn: 'I usually wear an Italian 48. Would you suggest the same size for these trousers?',
+    reply: {
+      text: '상품 상세의 사이즈 가이드에서 이탈리아 48에 해당하는 치수를 확인해 주세요. 평소 잘 맞는 팬츠의 실측과 비교하시면 사이즈를 고르기 쉬워요.',
+      textEn: 'Check the measurements for Italian 48 in the size guide. Compare them with a pair of trousers you already own that fits well.',
+    },
   },
   {
     id: 'sample-2', author: 'bp_demo02', createdAt: '2026-11-29T10:00:00+09:00',
@@ -2453,6 +2457,10 @@ const INQUIRY_EXAMPLES = [
     title: '당일출고 상품 배송 문의', titleEn: 'Question about same-day dispatch',
     text: '당일출고 메뉴에 있는 상품의 출고 일정을 확인하고 싶습니다.',
     textEn: 'I’d like to check the dispatch schedule for an item in the same-day dispatch section.',
+    reply: {
+      text: '주문하신 상품이라면 배송 문의에 주문번호를 남겨주세요. 해당 주문의 출고 일정을 확인해 드릴 수 있어요.',
+      textEn: 'If you’ve placed an order, include the order number in a delivery inquiry so we can check the dispatch schedule.',
+    },
   },
   {
     id: 'sample-5', author: 'bp_demo05', createdAt: '2026-11-26T10:00:00+09:00',
@@ -2465,6 +2473,10 @@ const INQUIRY_EXAMPLES = [
     title: '위클리 상품 주문 마감 문의', titleEn: 'Weekly order deadline',
     text: '장바구니에 담은 위클리 상품을 언제까지 주문할 수 있는지 확인 부탁드립니다.',
     textEn: 'Could you confirm the order deadline for the Weekly item in my cart?',
+    reply: {
+      text: '위클리 상품 주문은 매주 월요일 오후 3시(한국 시간)에 마감돼요. 상품 상세에 표시된 타이머에서 이번 주 마감까지 남은 시간을 확인할 수 있어요.',
+      textEn: 'Weekly orders close every Monday at 3 PM Korea time. The countdown on the product page shows how much time remains.',
+    },
   },
   {
     id: 'sample-7', author: 'bp_demo07', createdAt: '2026-11-24T10:00:00+09:00',

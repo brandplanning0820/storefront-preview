@@ -782,6 +782,8 @@ document.addEventListener('click', event => {
 });
 
 const home = document.getElementById('main');
+const homeMagazine = document.getElementById('magazine');
+const backToTop = document.getElementById('back-to-top');
 const storePage = document.getElementById('store-page');
 const productPage = document.getElementById('product-page');
 const collectionPage = document.getElementById('collection-page');
@@ -1667,6 +1669,7 @@ const customerServicePage = document.getElementById('customer-service-page');
 const customerServiceTitle = document.getElementById('customer-service-title');
 const customerServiceLinks = customerServicePage.querySelectorAll('.customer-service-nav a');
 const customerQuestions = document.getElementById('customer-questions');
+const customerInquiryViews = document.getElementById('customer-inquiry-views');
 const customerInquiryPage = document.getElementById('customer-inquiry-page');
 const customerInquiryWrite = document.getElementById('customer-inquiry-write');
 const customerInquiryEntry = document.getElementById('customer-inquiry-entry');
@@ -1709,6 +1712,30 @@ function setInquiryDate(time, post) {
   time.textContent = inquiryDate.format(date);
 }
 
+function hasInquiryReply(post) {
+  return typeof post.reply?.text === 'string' && Boolean(post.reply.text.trim());
+}
+
+function inquiryStatusBadge(answered) {
+  const badge = document.createElement('span');
+  badge.className = 'inquiry-reply-status';
+  badge.classList.toggle('is-answered', answered);
+  if (answered) setLocalized(badge, '답변완료', 'Answered');
+  else setLocalized(badge, '답변대기', 'Awaiting reply');
+  return badge;
+}
+
+function inquiryReplyBlock(post) {
+  const block = document.createElement('div');
+  block.className = 'inquiry-reply';
+  const title = document.createElement('h3');
+  if (post.sample) setLocalized(title, '예시 답변', 'Sample reply');
+  else setLocalized(title, '답변', 'Reply');
+  const { text, textEn } = post.reply;
+  block.append(title, description(text, typeof textEn === 'string' && textEn.trim() ? textEn : text));
+  return block;
+}
+
 function inquiryRow(post) {
   const row = document.createElement('tr');
   const copy = row.insertCell();
@@ -1740,6 +1767,7 @@ function inquiryRow(post) {
   const time = document.createElement('time');
   setInquiryDate(time, post);
   row.insertCell().append(time);
+  row.insertCell().append(inquiryStatusBadge(hasInquiryReply(post)));
   return row;
 }
 
@@ -1785,6 +1813,10 @@ function renderInquiryPage(path = '') {
     document.getElementById('inquiry-entry-author').textContent = post.author;
     setInquiryDate(document.getElementById('inquiry-entry-date'), post);
     setLocalized(document.getElementById('inquiry-entry-message'), post.text, post.textEn);
+    const answered = hasInquiryReply(post);
+    document.getElementById('inquiry-entry-status').replaceChildren(inquiryStatusBadge(answered));
+    const reply = document.getElementById('inquiry-entry-reply');
+    reply.replaceChildren(...(answered ? [inquiryReplyBlock(post)] : []));
     return title;
   }
   if (view === 'post') setLocalized(inquiryBoardNotice, '이 브라우저에서 해당 문의를 찾을 수 없어요.', 'This inquiry could not be found in this browser.');
@@ -1814,7 +1846,8 @@ function renderMyInquiries() {
     const visibility = document.createElement('span');
     if (post.isPublic) setLocalized(visibility, '공개', 'Public');
     else setLocalized(visibility, '비공개', 'Private');
-    meta.append(time, visibility);
+    const answered = hasInquiryReply(post);
+    meta.append(time, visibility, inquiryStatusBadge(answered));
     copy.append(title, meta);
     summary.append(category, copy);
     const answer = document.createElement('div');
@@ -1828,6 +1861,7 @@ function renderMyInquiries() {
     const message = description(post.text);
     message.className = 'profile-inquiry-message';
     answer.append(message);
+    if (answered) answer.append(inquiryReplyBlock(post));
     details.append(summary, answer);
     row.append(details);
     return row;
@@ -1957,6 +1991,7 @@ function renderRoute(moveFocus = false) {
   noticePage.hidden = !showNotices;
   customerServicePage.hidden = !showCustomerService;
   customerQuestions.hidden = showCustomerInquiry;
+  customerInquiryViews.hidden = !showCustomerInquiry;
   storeInquiryPath.hidden = !showCustomerInquiry && !showMyInquiries;
   if (showMyInquiries) setLocalized(storeInquiryLabel, '내 문의', 'My inquiries');
   else if (showCustomerInquiry) setLocalized(storeInquiryLabel, 'Q&A');
@@ -2026,8 +2061,17 @@ function renderRoute(moveFocus = false) {
   }
   activeCheckout = checkout;
   updatePageTitle();
+  updateBackToTop();
   scheduleReview();
 }
+
+function updateBackToTop() {
+  backToTop.toggleAttribute('hidden', home.hidden || homeMagazine.getBoundingClientRect().bottom > window.innerHeight / 2);
+}
+
+window.addEventListener('scroll', updateBackToTop, { passive: true });
+window.addEventListener('resize', updateBackToTop);
+new ResizeObserver(updateBackToTop).observe(home);
 
 // A direct link, refresh, and browser history all resolve under a repository subpath.
 window.addEventListener('hashchange', () => {
@@ -2051,6 +2095,7 @@ document.addEventListener('click', event => {
   if (!storePage.hidden) renderRoute();
   if (top) {
     window.scrollTo(0, 0);
+    if (link === backToTop && event.detail === 0) siteHeader.querySelector('.brand-mark').focus({ preventScroll: true });
   } else {
     section.scrollIntoView();
     if (event.detail === 0) {

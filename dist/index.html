@@ -21,9 +21,9 @@
       }), { once: true });
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=customer-service">
-  <script src="catalog.js?v=customer-service" defer></script>
-  <script src="app.js?v=customer-service" defer></script>
+  <link rel="stylesheet" href="styles.css?v=inquiry-replies-top">
+  <script src="catalog.js?v=inquiry-replies" defer></script>
+  <script src="app.js?v=inquiry-replies-top" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-en="Skip to content">본문으로 바로가기</a>
@@ -261,6 +261,7 @@
                 <button type="button" id="quantity-increase" aria-label="수량 늘리기" data-en-aria-label="Increase quantity">+</button>
               </div>
             </div>
+            <p class="detail-purchase-note" data-en="Free shipping · Duties and taxes included">무료배송 · 관부가세 포함</p>
             <div class="detail-total"><span data-en="Subtotal">상품 합계</span><strong id="detail-total" aria-live="polite"></strong></div>
             <div class="detail-actions">
               <button class="button outline" type="submit" data-en="Add to cart">장바구니 담기</button>
@@ -481,50 +482,54 @@
               <div class="customer-answer"><p data-en="Weekly orders close every Monday at 3 PM Korea time. Check the countdown on the homepage or on a Weekly product page.">위클리 상품 주문은 매주 월요일 오후 3시(한국 시간)에 마감해요. 메인 화면과 위클리 상품 상세에서 남은 시간을 확인할 수 있어요.</p></div>
             </details>
           </section>
-          <section class="inquiry-board" id="customer-inquiry-page" aria-labelledby="customer-inquiry-link" hidden>
-            <p class="inquiry-board-notice" id="inquiry-board-notice" role="status"></p>
-            <table class="inquiry-list">
-              <thead><tr>
-                <th scope="col" data-en="Inquiries">문의내역</th>
-                <th scope="col" data-en="User ID">아이디</th>
-                <th scope="col" data-en="Date">날짜</th>
-              </tr></thead>
-              <tbody id="inquiry-list"></tbody>
-            </table>
-            <div class="inquiry-board-action">
-              <a class="button outline" href="#inquiries/write" data-en="Write an inquiry">문의하기</a>
-            </div>
-            <nav id="inquiry-pagination" class="inquiry-pagination" aria-label="문의 목록 페이지" data-en-aria-label="Inquiry list pages"></nav>
-          </section>
-          <section class="customer-inquiry" id="customer-inquiry-write" aria-labelledby="customer-write-title" hidden>
-            <h2 id="customer-write-title" tabindex="-1" data-en="Write an inquiry">문의 작성</h2>
-            <form class="inquiry-form" id="customer-inquiry-form">
-              <fieldset class="inquiry-types">
-                <legend class="visually-hidden" data-en="Inquiry type">문의 유형</legend>
-                <label><input class="visually-hidden" type="radio" name="topic" value="product" checked><span data-en="Product inquiry">상품 문의</span></label>
-                <label><input class="visually-hidden" type="radio" name="topic" value="delivery"><span data-en="Delivery inquiry">배송 문의</span></label>
-                <label><input class="visually-hidden" type="radio" name="topic" value="other"><span data-en="Other inquiry">기타 문의</span></label>
-              </fieldset>
-              <label><span data-en="User ID">아이디</span><input name="author" maxlength="32" pattern="[^@\s]+" required></label>
-              <label><span data-en="Title">제목</span><input name="title" maxlength="100" required></label>
-              <label id="inquiry-order-field"><span data-en="Order number (optional)">주문번호 (선택)</span><input name="orderNumber" maxlength="80"></label>
-              <label id="inquiry-product-field"><span data-en="Product name or item code (optional)">상품명 또는 품번 (선택)</span><input name="productName" maxlength="150"></label>
-              <label><span data-en="Message">문의 내용</span><textarea name="message" rows="6" maxlength="1000" required></textarea></label>
-              <label class="inquiry-private"><input name="privateInquiry" type="checkbox" checked><span data-en="Private">비공개</span></label>
-              <p class="inquiry-note" data-en="Public entries show your user ID and message. Order information is shown under My inquiries. Entries in this preview are stored in this browser.">공개 글에는 아이디와 문의 내용이 표시돼요. 주문 정보는 마이페이지의 내 문의에서 확인할 수 있어요. 시안에서 작성한 글은 이 브라우저에 저장돼요.</p>
-              <p class="inquiry-note inquiry-status" role="status"></p>
-              <div class="inquiry-actions">
-                <a class="button outline" href="#inquiries" data-en="Back to list">목록으로</a>
-                <button class="button dark" type="submit" data-en="Post inquiry">문의 등록</button>
+          <div id="customer-inquiry-views" hidden>
+            <section class="inquiry-board" id="customer-inquiry-page" aria-labelledby="customer-inquiry-link" hidden>
+              <p class="inquiry-board-notice" id="inquiry-board-notice" role="status"></p>
+              <table class="inquiry-list">
+                <thead><tr>
+                  <th scope="col" data-en="Inquiries">문의내역</th>
+                  <th scope="col" data-en="User ID">아이디</th>
+                  <th scope="col" data-en="Date">날짜</th>
+                <th scope="col" data-en="Reply status">답변 상태</th>
+                </tr></thead>
+                <tbody id="inquiry-list"></tbody>
+              </table>
+              <div class="inquiry-board-action">
+                <a class="button outline" href="#inquiries/write" data-en="Write an inquiry">문의하기</a>
               </div>
-            </form>
-          </section>
-          <article class="customer-inquiry inquiry-entry" id="customer-inquiry-entry" aria-labelledby="inquiry-entry-title" hidden>
-            <h2 id="inquiry-entry-title" tabindex="-1"></h2>
-            <p class="inquiry-entry-meta"><span id="inquiry-entry-author"></span><time id="inquiry-entry-date"></time></p>
-            <p class="inquiry-entry-message" id="inquiry-entry-message"></p>
-            <a class="button outline" href="#inquiries" data-en="Back to list">목록으로</a>
-          </article>
+              <nav id="inquiry-pagination" class="inquiry-pagination" aria-label="문의 목록 페이지" data-en-aria-label="Inquiry list pages"></nav>
+            </section>
+            <section class="customer-inquiry" id="customer-inquiry-write" aria-labelledby="customer-write-title" hidden>
+              <h2 id="customer-write-title" tabindex="-1" data-en="Write an inquiry">문의 작성</h2>
+              <form class="inquiry-form" id="customer-inquiry-form">
+                <fieldset class="inquiry-types">
+                  <legend class="visually-hidden" data-en="Inquiry type">문의 유형</legend>
+                  <label><input class="visually-hidden" type="radio" name="topic" value="product" checked><span data-en="Product inquiry">상품 문의</span></label>
+                  <label><input class="visually-hidden" type="radio" name="topic" value="delivery"><span data-en="Delivery inquiry">배송 문의</span></label>
+                  <label><input class="visually-hidden" type="radio" name="topic" value="other"><span data-en="Other inquiry">기타 문의</span></label>
+                </fieldset>
+                <label><span data-en="User ID">아이디</span><input name="author" maxlength="32" pattern="[^@\s]+" required></label>
+                <label><span data-en="Title">제목</span><input name="title" maxlength="100" required></label>
+                <label id="inquiry-order-field"><span data-en="Order number (optional)">주문번호 (선택)</span><input name="orderNumber" maxlength="80"></label>
+                <label id="inquiry-product-field"><span data-en="Product name or item code (optional)">상품명 또는 품번 (선택)</span><input name="productName" maxlength="150"></label>
+                <label><span data-en="Message">문의 내용</span><textarea name="message" rows="6" maxlength="1000" required></textarea></label>
+                <label class="inquiry-private"><input name="privateInquiry" type="checkbox" checked><span data-en="Private">비공개</span></label>
+                <p class="inquiry-note" data-en="Public entries show your user ID and message. Order information is shown under My inquiries. Entries in this preview are stored in this browser.">공개 글에는 아이디와 문의 내용이 표시돼요. 주문 정보는 마이페이지의 내 문의에서 확인할 수 있어요. 시안에서 작성한 글은 이 브라우저에 저장돼요.</p>
+                <p class="inquiry-note inquiry-status" role="status"></p>
+                <div class="inquiry-actions">
+                  <a class="button outline" href="#inquiries" data-en="Back to list">목록으로</a>
+                  <button class="button dark" type="submit" data-en="Post inquiry">문의 등록</button>
+                </div>
+              </form>
+            </section>
+            <article class="customer-inquiry inquiry-entry" id="customer-inquiry-entry" aria-labelledby="inquiry-entry-title" hidden>
+              <h2 id="inquiry-entry-title" tabindex="-1"></h2>
+              <p class="inquiry-entry-meta"><span id="inquiry-entry-author"></span><time id="inquiry-entry-date"></time><span id="inquiry-entry-status"></span></p>
+              <p class="inquiry-entry-message" id="inquiry-entry-message"></p>
+              <div id="inquiry-entry-reply"></div>
+              <a class="button outline" href="#inquiries" data-en="Back to list">목록으로</a>
+            </article>
+          </div>
         </div>
       </div>
     </section>
@@ -583,6 +588,7 @@
         <button type="submit" data-en="Send">보내기</button>
       </form>
     </section>
+    <a class="top-launch" id="back-to-top" href="#top" hidden><span class="chevron" aria-hidden="true"></span><span data-en="Back to top">맨 위로 가기</span></a>
     <button type="button" class="chat-launch" data-chat-launch aria-haspopup="dialog" aria-controls="support-chat" aria-expanded="false"><span aria-hidden="true" class="inquiry-icon chat-icon"></span><span data-en="Chat with us">채팅하기</span></button>
     <button type="button" class="inquiry-launch" id="inquiry-launch" data-inquiry-launch aria-haspopup="dialog"><span aria-hidden="true" class="inquiry-icon"></span><span data-en="Contact us">문의하기</span></button>
   </div>
