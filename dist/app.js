@@ -828,7 +828,6 @@ const wishlistList = document.getElementById('profile-wishlist-products');
 const wishlistEmpty = document.getElementById('profile-wishlist-empty');
 const editorialArticle = document.getElementById('editorial-article');
 const editorialTitle = document.getElementById('editorial-title');
-const editorialOriginal = document.getElementById('editorial-original');
 const arrivalProductAction = document.getElementById('arrival-product-action');
 const detailForm = document.getElementById('detail-form');
 const detailThumbnails = document.getElementById('detail-thumbnails');
@@ -2019,7 +2018,6 @@ function renderRoute(moveFocus = false) {
   if (hash === footerInquiryLink.hash) footerInquiryLink.setAttribute('aria-current', 'page');
   else footerInquiryLink.removeAttribute('aria-current');
   editorialArticle.hidden = !entry;
-  editorialOriginal.hidden = !arrivalEntry;
   arrivalProductAction.hidden = arrivalEntry?.series !== 'new-in';
   skipLink.href = heading ? '#' + heading.id : '#main';
 
@@ -2580,7 +2578,6 @@ function showArrivalEntry(entry, listPath) {
   }
   body.replaceChildren(description(entry.summary, entry.summaryEn), gallery);
   document.getElementById('editorial-back').href = listPath;
-  editorialOriginal.href = 'https://blog.naver.com/brandplanning/' + entry.id;
   if (entry.series === 'new-in') {
     const product = byId.get(entry.productId);
     if (Number.isFinite(product?.price)) {
