@@ -834,6 +834,7 @@ const ARRIVAL_POSTS = [
   {
     id: '224492748274',
     series: 'new-in',
+    productId: '13871969099',
     title: '버버리 여성 스몰 체크 코츠월드 토트 블랙',
     titleEn: 'Burberry women’s small Check Cotswolds tote in black',
     date: '2026-11-26',

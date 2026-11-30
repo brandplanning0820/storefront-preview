@@ -829,6 +829,7 @@ const wishlistEmpty = document.getElementById('profile-wishlist-empty');
 const editorialArticle = document.getElementById('editorial-article');
 const editorialTitle = document.getElementById('editorial-title');
 const editorialOriginal = document.getElementById('editorial-original');
+const arrivalProductAction = document.getElementById('arrival-product-action');
 const detailForm = document.getElementById('detail-form');
 const detailThumbnails = document.getElementById('detail-thumbnails');
 const detailSizeSystem = document.getElementById('detail-size-system');
@@ -1799,7 +1800,7 @@ function renderInquiryBoard(posts, requestedPage) {
 }
 
 function renderInquiryPage(path = '') {
-  const [view, value] = path.split('/');
+  const [view, value, arrivalId] = path.split('/');
   const writing = view === 'write';
   const posts = writing ? [] : [...readInquiryPosts(), ...exampleInquiries];
   const post = view === 'post' ? posts.find(item => item.id === value) : undefined;
@@ -1808,7 +1809,16 @@ function renderInquiryPage(path = '') {
   customerInquiryEntry.hidden = !post;
   if (writing) {
     setLocalized(inquiryBoardNotice, '', '');
-    customerInquiryForm.elements.topic.value = value || 'product';
+    const arrival = value === 'new-in' ? arrivalsById.get(arrivalId) : undefined;
+    const arrivalTitle = arrival?.series === 'new-in'
+      ? (language === 'en' ? arrival.titleEn || arrival.title : arrival.title)
+      : '';
+    const { productName, topic } = customerInquiryForm.elements;
+    if ((arrivalTitle && arrivalTitle !== productName.defaultValue) || productName.value === productName.defaultValue) {
+      productName.value = arrivalTitle;
+    }
+    productName.defaultValue = arrivalTitle;
+    topic.value = value === 'delivery' ? 'delivery' : 'product';
     updateInquiryTopic();
     return document.getElementById('customer-write-title');
   }
@@ -1954,7 +1964,7 @@ function renderRoute(moveFocus = false) {
   const showReviews = hash === '#reviews/all';
   const showMagazine = hash === '#magazine/all';
   const showNotices = hash === '#notices/all';
-  const inquiryRoute = hash.match(/^#inquiries(?:\/(write(?:\/delivery)?|page\/[1-9]\d*|post\/[a-z0-9-]+))?$/);
+  const inquiryRoute = hash.match(/^#inquiries(?:\/(write(?:\/delivery|\/new-in\/\d+)?|page\/[1-9]\d*|post\/[a-z0-9-]+))?$/);
   const showCustomerInquiry = Boolean(inquiryRoute);
   const showCustomerService = hash === '#customer-service' || showCustomerInquiry;
   const switchingCustomerTabs = !customerServicePage.hidden
@@ -2010,6 +2020,7 @@ function renderRoute(moveFocus = false) {
   else footerInquiryLink.removeAttribute('aria-current');
   editorialArticle.hidden = !entry;
   editorialOriginal.hidden = !arrivalEntry;
+  arrivalProductAction.hidden = arrivalEntry?.series !== 'new-in';
   skipLink.href = heading ? '#' + heading.id : '#main';
 
   if (product) {
@@ -2570,6 +2581,16 @@ function showArrivalEntry(entry, listPath) {
   body.replaceChildren(description(entry.summary, entry.summaryEn), gallery);
   document.getElementById('editorial-back').href = listPath;
   editorialOriginal.href = 'https://blog.naver.com/brandplanning/' + entry.id;
+  if (entry.series === 'new-in') {
+    const product = byId.get(entry.productId);
+    if (Number.isFinite(product?.price)) {
+      arrivalProductAction.href = '#product/' + product.id;
+      setLocalized(arrivalProductAction, '상품 바로가기', 'View product');
+    } else {
+      arrivalProductAction.href = '#inquiries/write/new-in/' + entry.id;
+      setLocalized(arrivalProductAction, '문의하기', 'Ask about this item');
+    }
+  }
 }
 
 function communityComments(post) {
