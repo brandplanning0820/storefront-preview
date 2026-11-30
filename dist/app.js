@@ -2094,8 +2094,10 @@ document.addEventListener('click', event => {
   if (!top || location.hash) history.pushState(history.state, '', location.pathname + location.search);
   if (!storePage.hidden) renderRoute();
   if (top) {
-    window.scrollTo(0, 0);
-    if (link === backToTop && event.detail === 0) siteHeader.querySelector('.brand-mark').focus({ preventScroll: true });
+    if (link === backToTop) {
+      if (event.detail === 0) siteHeader.querySelector('.brand-mark').focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    } else window.scrollTo(0, 0);
   } else {
     section.scrollIntoView();
     if (event.detail === 0) {

@@ -21,9 +21,9 @@
       }), { once: true });
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=inquiry-replies-top">
+  <link rel="stylesheet" href="styles.css?v=smooth-top-purchase-note">
   <script src="catalog.js?v=inquiry-replies" defer></script>
-  <script src="app.js?v=inquiry-replies-top" defer></script>
+  <script src="app.js?v=smooth-top-purchase-note" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-en="Skip to content">본문으로 바로가기</a>
@@ -260,8 +260,8 @@
                 <input id="detail-quantity" name="quantity" type="number" value="1" min="1" max="20" required>
                 <button type="button" id="quantity-increase" aria-label="수량 늘리기" data-en-aria-label="Increase quantity">+</button>
               </div>
+              <p class="detail-purchase-note" data-en="Free shipping · Duties and taxes included">무료배송 · 관부가세 포함</p>
             </div>
-            <p class="detail-purchase-note" data-en="Free shipping · Duties and taxes included">무료배송 · 관부가세 포함</p>
             <div class="detail-total"><span data-en="Subtotal">상품 합계</span><strong id="detail-total" aria-live="polite"></strong></div>
             <div class="detail-actions">
               <button class="button outline" type="submit" data-en="Add to cart">장바구니 담기</button>
@@ -588,7 +588,9 @@
         <button type="submit" data-en="Send">보내기</button>
       </form>
     </section>
-    <a class="top-launch" id="back-to-top" href="#top" hidden><span class="chevron" aria-hidden="true"></span><span data-en="Back to top">맨 위로 가기</span></a>
+    <a class="top-launch" id="back-to-top" href="#top" aria-label="맨 위로 가기" data-en-aria-label="Back to top" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M12 20V5m-7 7 7-7 7 7"></path></svg>
+    </a>
     <button type="button" class="chat-launch" data-chat-launch aria-haspopup="dialog" aria-controls="support-chat" aria-expanded="false"><span aria-hidden="true" class="inquiry-icon chat-icon"></span><span data-en="Chat with us">채팅하기</span></button>
     <button type="button" class="inquiry-launch" id="inquiry-launch" data-inquiry-launch aria-haspopup="dialog"><span aria-hidden="true" class="inquiry-icon"></span><span data-en="Contact us">문의하기</span></button>
   </div>
