@@ -76,7 +76,7 @@ img { display: block; max-width: 100%; }
 .cart-icon { width: 20px; height: 20px; }
 #cart-icon-count { position: absolute; place-items: center; inset: 4px 2px auto auto; min-width: 14px; height: 14px; padding: 0 2px; border-radius: 10px; background: #302822; color: #fff; font-size: .6rem; line-height: 1; }
 .navigation-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 23.6%); align-items: center; }
-.site-nav { min-width: 0; padding: 5px var(--nav-end-gap, 0px); font-weight: 620; }
+.site-nav { min-width: 0; padding: 5px var(--nav-end-gap, 0px); font-size: .969rem; font-weight: 620; }
 .site-nav-items {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr) repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr;
   gap: 1px; border: 1px solid var(--line); background: var(--line);
@@ -443,8 +443,98 @@ html[lang="en"] .hero-english { position: absolute; inset: 0 auto 0 0; display: 
 .inquiry-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .inquiry-form .inquiry-note { margin: 0; color: var(--muted); font-size: .875rem; }
 .inquiry-note:empty { display: none; }
+.customer-service { max-width: 1080px; margin-inline: auto; }
+.customer-service h1 {
+  margin-block: clamp(32px, 4vw, 64px) clamp(24px, 3vw, 44px);
+  font-size: clamp(1.65rem, 2.5vw, 2.4rem); font-weight: 720; line-height: 1.1; letter-spacing: -.04em; text-align: center;
+}
+.customer-service-layout { display: grid; grid-template-columns: clamp(72px, 21%, 184px) minmax(0, 1fr); gap: clamp(8px, 3vw, 42px); }
+.customer-service-nav {
+  display: grid; align-self: start; border-top: 1px solid var(--line);
+}
+.customer-service-nav a {
+  display: grid; align-content: center; min-height: 48px; padding: 8px clamp(5px, 1vw, 14px);
+  border-bottom: 1px solid var(--line); border-inline-start: 2px solid transparent;
+  color: var(--muted); font-size: clamp(.8125rem, 1.45vw, .969rem); font-weight: 620; word-break: keep-all; overflow-wrap: anywhere;
+}
+.customer-service-nav a:hover { color: var(--ink); background: #faf8f5; }
+.customer-service-nav a[aria-current] { border-inline-start-color: var(--ink); background: var(--sand); color: var(--ink); font-weight: 730; }
+.customer-service-content { min-width: 0; }
+.customer-questions { border-top: 1px solid var(--line); }
+.customer-questions details { border-bottom: 1px solid var(--line); }
+.customer-questions summary {
+  display: grid; grid-template-columns: clamp(54px, 8vw, 96px) minmax(0, 1fr) 10px;
+  align-items: center; gap: clamp(8px, 1vw, 16px); min-height: 62px; padding: 12px clamp(12px, 2vw, 25px);
+  cursor: pointer; list-style: none; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere;
+}
+.customer-questions summary::-webkit-details-marker { display: none; }
+.customer-questions summary:hover { background: #faf8f5; }
+.customer-questions summary:focus-visible { outline-offset: -3px; }
+.customer-questions .notice-category { justify-self: start; max-width: 100%; white-space: normal; }
+.customer-questions summary::after {
+  content: ""; width: 8px; height: 8px; justify-self: center; border: solid currentColor; border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.customer-questions details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.customer-answer { padding: 18px clamp(12px, 2vw, 25px); border-top: 1px solid var(--line); background: #f8f6f2; line-height: 1.65; }
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  .customer-questions details { interpolate-size: allow-keywords; }
+  .customer-questions details::details-content { block-size: 0; overflow: clip; transition: block-size .22s ease, content-visibility .22s allow-discrete; }
+  .customer-questions details[open]::details-content { block-size: auto; }
+}
 .customer-inquiry { max-width: 680px; margin-inline: auto; }
+.customer-inquiry h2 { font-size: 1.15rem; font-weight: 700; }
 .customer-inquiry .inquiry-form { margin-top: 22px; padding: clamp(16px, 4vw, 36px); background: #f8f6f2; border: 1px solid var(--line); }
+.customer-inquiry .inquiry-actions { justify-content: center; }
+.customer-inquiry .inquiry-types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.inquiry-form .inquiry-private { display: flex; align-items: center; justify-self: start; gap: 8px; min-height: 32px; cursor: pointer; }
+.inquiry-private input[type="checkbox"] { width: 16px; min-height: 16px; padding: 0; accent-color: var(--ink); cursor: inherit; }
+.inquiry-board-notice { margin: 0 0 12px; color: var(--muted); font-size: .875rem; }
+.inquiry-board-notice:empty { display: none; }
+.inquiry-list { width: 100%; table-layout: fixed; border-collapse: collapse; border-top: 1px solid var(--ink); }
+.inquiry-list th, .inquiry-list td { padding: 10px clamp(6px, 1.4vw, 18px); border-bottom: 1px solid var(--line); text-align: center; }
+.inquiry-list th { font-size: .875rem; font-weight: 660; }
+.inquiry-list th:first-child { text-align: left; }
+.inquiry-list th:nth-child(2) { width: clamp(62px, 16%, 180px); }
+.inquiry-list th:nth-child(3) { width: clamp(82px, 14%, 150px); }
+.inquiry-list td { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.inquiry-list td:first-child { padding: 0; color: var(--ink); text-align: left; }
+.inquiry-list td time { white-space: nowrap; }
+.inquiry-list td a { display: grid; align-content: center; gap: 5px; min-height: 65px; padding: 10px clamp(6px, 1.4vw, 18px); }
+.inquiry-list td a:hover { background: #faf8f5; }
+.inquiry-list td a:focus-visible { outline-offset: -3px; }
+.inquiry-row-title { display: flex; align-items: baseline; gap: 7px; }
+.inquiry-row-title strong { min-width: 0; font-size: .9375rem; font-weight: 660; }
+.inquiry-excerpt { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.inquiry-board-action { display: flex; justify-content: center; margin-block: 24px 18px; }
+.inquiry-pagination { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.inquiry-pagination a { display: grid; min-width: 36px; min-height: 36px; place-items: center; border: 1px solid var(--line); font-size: .875rem; }
+.inquiry-pagination a:hover { background: var(--sand); }
+.inquiry-pagination a[aria-current="page"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.inquiry-entry-meta { display: flex; gap: 12px; margin-block: 12px 20px; color: var(--muted); font-size: .875rem; }
+.inquiry-entry-message {
+  margin-bottom: 22px; padding-block: 20px; border-block: 1px solid var(--line); line-height: 1.65;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.profile-inquiry-list { max-width: 1080px; }
+.profile-inquiry-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; color: var(--muted); font-size: .8125rem; font-weight: 400; }
+.profile-inquiry-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-inquiry-message:not(:first-child) { margin-top: 12px; }
+@media (max-width: 600px) {
+  .customer-questions summary { grid-template-columns: minmax(0, 1fr) 10px; gap: 5px 8px; }
+  .customer-questions summary > span { grid-column: 1; }
+  .customer-questions summary::after { grid-column: 2; grid-row: 1 / span 2; }
+  .inquiry-list, .inquiry-list thead, .inquiry-list tbody { display: block; }
+  .inquiry-list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--line); }
+  .inquiry-list th:first-child, .inquiry-list td:first-child { grid-column: 1 / -1; }
+  .inquiry-list th:not(:first-child) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .inquiry-list th, .inquiry-list td { border-bottom: 0; }
+  .inquiry-list td:not(:first-child) { padding-block: 0 10px; font-size: .8125rem; }
+  .inquiry-list td:nth-child(2) { text-align: left; }
+  .inquiry-list td a { min-height: 0; }
+  .customer-inquiry .inquiry-form { padding: 12px; }
+  .customer-inquiry .inquiry-types label { padding: 4px; font-size: .8125rem; }
+}
 .inquiry-form .inquiry-note { line-height: 1.5; }
 .inquiry-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; padding: 0; margin: 0 0 3px; border: 0; }
 .inquiry-types label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 7px; border-bottom: 2px solid var(--line); text-align: center; color: var(--muted); cursor: pointer; }

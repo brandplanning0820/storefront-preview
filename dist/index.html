@@ -21,9 +21,9 @@
       }), { once: true });
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=single-line-arrivals">
-  <script src="catalog.js?v=size-guide-popup" defer></script>
-  <script src="app.js?v=header-category-grid" defer></script>
+  <link rel="stylesheet" href="styles.css?v=customer-service">
+  <script src="catalog.js?v=customer-service" defer></script>
+  <script src="app.js?v=customer-service" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-en="Skip to content">본문으로 바로가기</a>
@@ -83,7 +83,7 @@
               <a class="site-nav-tile" href="#reviews/all" data-en="Reviews">리뷰</a>
               <a class="site-nav-tile" href="#magazine/all" data-en="Magazine">매거진</a>
               <a class="site-nav-tile" href="#notices/all" data-en="Announcements">공지사항</a>
-              <a class="site-nav-tile" href="#inquiries" data-en="Customer Service">고객센터</a>
+              <a class="site-nav-tile" href="#customer-service" data-en="Customer Service">고객센터</a>
             </div>
           </div>
         </nav>
@@ -214,6 +214,9 @@
       <span class="store-path-segment" id="store-arrival-post-path" hidden>
         <span aria-hidden="true">/</span><span id="store-arrival-post-title" aria-current="page"></span>
       </span>
+      <span class="store-path-segment" id="store-inquiry-path" hidden>
+        <span aria-hidden="true">/</span><span id="store-inquiry-label" aria-current="page">Q&amp;A</span>
+      </span>
     </nav>
     <section id="product-page" aria-labelledby="detail-name" hidden>
       <div class="detail-layout">
@@ -338,12 +341,17 @@
         <section class="profile-card" aria-labelledby="profile-orders-heading">
           <h2 id="profile-orders-heading" data-en="Orders and delivery">주문·배송</h2>
           <p data-en="Order history and tracking will be available when the live Cafe24 store is connected.">주문 내역과 배송 조회는 카페24 운영몰 연결 후 이용할 수 있어요.</p>
-          <button class="button outline" type="button" data-inquiry-launch="delivery" aria-haspopup="dialog" data-en="Contact us">문의하기</button>
+          <a class="button outline" href="#inquiries/write/delivery" data-en="Contact us">문의하기</a>
         </section>
         <section class="profile-card" aria-labelledby="profile-cart-heading">
           <h2 id="profile-cart-heading" data-en="Cart">장바구니</h2>
           <p id="profile-cart-status"></p>
           <a class="button outline" href="#cart" data-en="View cart">장바구니 보기</a>
+        </section>
+        <section class="profile-card" aria-labelledby="profile-inquiries-card">
+          <h2 id="profile-inquiries-card" data-en="My inquiries">내 문의</h2>
+          <p data-en="Review inquiries you’ve written.">작성한 문의를 확인할 수 있어요.</p>
+          <a class="button outline" href="#mypage/inquiries" data-en="View my inquiries">내 문의 보기</a>
         </section>
       </div>
       <section class="profile-history" aria-labelledby="profile-wishlist-heading">
@@ -359,6 +367,14 @@
         <p id="profile-recent-empty" data-en="You haven’t viewed any products yet.">최근 본 상품이 없어요.</p>
         <ul class="profile-products" id="profile-recent-products" hidden></ul>
       </section>
+    </section>
+    <section id="profile-inquiries" aria-labelledby="profile-inquiries-title" hidden>
+      <div class="section-heading">
+        <h1 id="profile-inquiries-title" tabindex="-1" data-en="My inquiries">내 문의</h1>
+        <a class="button outline" href="#inquiries/write" data-en="Write an inquiry">문의하기</a>
+      </div>
+      <p id="profile-inquiries-empty" data-en="You haven’t written an inquiry yet.">아직 작성한 문의가 없어요.</p>
+      <ul class="customer-questions profile-inquiry-list" id="profile-inquiries-list" hidden></ul>
     </section>
     <section id="cart-page" aria-labelledby="cart-title" hidden>
       <div class="section-heading"><h1 id="cart-title" tabindex="-1" data-en="Cart">장바구니</h1><a href="#top" data-en="Continue shopping">쇼핑 계속하기</a></div>
@@ -435,9 +451,82 @@
       <div class="section-heading"><h1 id="notice-page-title" tabindex="-1" data-en="Announcements">공지사항</h1></div>
       <ul class="notice-list" id="notice-list"></ul>
     </section>
-    <section class="customer-inquiry" id="customer-inquiry-page" aria-labelledby="customer-inquiry-title" hidden>
-      <div class="section-heading"><h1 id="customer-inquiry-title" tabindex="-1" data-en="Product and delivery inquiries">상품 및 배송 문의</h1></div>
-      <div id="customer-inquiry-form"></div>
+    <section class="customer-service" id="customer-service-page" aria-labelledby="customer-service-title" hidden>
+      <h1 id="customer-service-title" tabindex="-1" data-en="Customer Service">고객센터</h1>
+      <div class="customer-service-layout">
+        <nav class="customer-service-nav" aria-label="고객센터 메뉴" data-en-aria-label="Customer service navigation">
+          <a id="customer-questions-link" href="#customer-service" data-en="Frequently asked questions">자주 찾는 질문</a>
+          <a id="customer-inquiry-link" href="#inquiries">Q&amp;A</a>
+        </nav>
+        <div class="customer-service-content">
+          <section class="customer-questions" id="customer-questions" aria-labelledby="customer-questions-link">
+            <details>
+              <summary><span class="notice-category" data-en="Product">상품</span><span data-en="How do I ask about a product?">상품이나 재고는 어디에 문의하나요?</span></summary>
+              <div class="customer-answer"><p data-en="Choose Product inquiry in Q&amp;A and enter the brand, the listing URL and the size you’re looking for. Include a contact number so we can get back to you.">Q&amp;A에서 상품 문의를 선택하고 상품 브랜드, 판매 페이지 주소, 원하는 사이즈를 알려주세요. 회신받을 연락처도 함께 남겨주세요.</p></div>
+            </details>
+            <details>
+              <summary><span class="notice-category" data-en="Sizing">사이즈</span><span data-en="Where can I find the size guide?">상품의 사이즈 기준은 어디서 확인하나요?</span></summary>
+              <div class="customer-answer"><p data-en="Open Size guide above the quantity selector on the product page. The sizing system, such as Italian (IT), European (EU) or international (INT), is also listed next to the available sizes.">상품 상세 페이지에서 수량 선택 위의 ‘사이즈 가이드’를 눌러주세요. 주문 가능 사이즈 옆에서도 이탈리아(IT), 유럽(EU), 국제(INT) 같은 표기 기준을 확인할 수 있어요.</p></div>
+            </details>
+            <details>
+              <summary><span class="notice-category" data-en="Shipping">배송</span><span data-en="How can I tell domestic and overseas shipping apart?">국내배송과 해외배송은 어떻게 구분하나요?</span></summary>
+              <div class="customer-answer"><p data-en="Look for the Domestic or Overseas badge on the product card or product page. You can browse same-day dispatch items from the navigation menu.">상품 카드와 상세 페이지에 있는 ‘국내’ 또는 ‘해외’ 배지를 확인해 주세요. 당일출고 상품은 상단의 ‘당일출고’ 메뉴에서 모아 볼 수 있어요.</p></div>
+            </details>
+            <details>
+              <summary><span class="notice-category" data-en="Shipping">배송</span><span data-en="How do I ask about a delivery?">주문한 상품의 배송은 어디에 문의하나요?</span></summary>
+              <div class="customer-answer"><p data-en="Choose Delivery inquiry in Q&amp;A and tell us the order number and what you’d like to check. If you don’t have the order number, you can still fill in the inquiry.">Q&amp;A에서 배송 문의를 선택하고 주문번호와 확인하고 싶은 내용을 적어주세요. 주문번호를 모르셔도 문의 내용을 작성하실 수 있어요.</p></div>
+            </details>
+            <details>
+              <summary><span class="notice-category" data-en="Weekly">위클리</span><span data-en="When do Weekly orders close?">위클리 상품은 언제까지 주문할 수 있나요?</span></summary>
+              <div class="customer-answer"><p data-en="Weekly orders close every Monday at 3 PM Korea time. Check the countdown on the homepage or on a Weekly product page.">위클리 상품 주문은 매주 월요일 오후 3시(한국 시간)에 마감해요. 메인 화면과 위클리 상품 상세에서 남은 시간을 확인할 수 있어요.</p></div>
+            </details>
+          </section>
+          <section class="inquiry-board" id="customer-inquiry-page" aria-labelledby="customer-inquiry-link" hidden>
+            <p class="inquiry-board-notice" id="inquiry-board-notice" role="status"></p>
+            <table class="inquiry-list">
+              <thead><tr>
+                <th scope="col" data-en="Inquiries">문의내역</th>
+                <th scope="col" data-en="User ID">아이디</th>
+                <th scope="col" data-en="Date">날짜</th>
+              </tr></thead>
+              <tbody id="inquiry-list"></tbody>
+            </table>
+            <div class="inquiry-board-action">
+              <a class="button outline" href="#inquiries/write" data-en="Write an inquiry">문의하기</a>
+            </div>
+            <nav id="inquiry-pagination" class="inquiry-pagination" aria-label="문의 목록 페이지" data-en-aria-label="Inquiry list pages"></nav>
+          </section>
+          <section class="customer-inquiry" id="customer-inquiry-write" aria-labelledby="customer-write-title" hidden>
+            <h2 id="customer-write-title" tabindex="-1" data-en="Write an inquiry">문의 작성</h2>
+            <form class="inquiry-form" id="customer-inquiry-form">
+              <fieldset class="inquiry-types">
+                <legend class="visually-hidden" data-en="Inquiry type">문의 유형</legend>
+                <label><input class="visually-hidden" type="radio" name="topic" value="product" checked><span data-en="Product inquiry">상품 문의</span></label>
+                <label><input class="visually-hidden" type="radio" name="topic" value="delivery"><span data-en="Delivery inquiry">배송 문의</span></label>
+                <label><input class="visually-hidden" type="radio" name="topic" value="other"><span data-en="Other inquiry">기타 문의</span></label>
+              </fieldset>
+              <label><span data-en="User ID">아이디</span><input name="author" maxlength="32" pattern="[^@\s]+" required></label>
+              <label><span data-en="Title">제목</span><input name="title" maxlength="100" required></label>
+              <label id="inquiry-order-field"><span data-en="Order number (optional)">주문번호 (선택)</span><input name="orderNumber" maxlength="80"></label>
+              <label id="inquiry-product-field"><span data-en="Product name or item code (optional)">상품명 또는 품번 (선택)</span><input name="productName" maxlength="150"></label>
+              <label><span data-en="Message">문의 내용</span><textarea name="message" rows="6" maxlength="1000" required></textarea></label>
+              <label class="inquiry-private"><input name="privateInquiry" type="checkbox" checked><span data-en="Private">비공개</span></label>
+              <p class="inquiry-note" data-en="Public entries show your user ID and message. Order information is shown under My inquiries. Entries in this preview are stored in this browser.">공개 글에는 아이디와 문의 내용이 표시돼요. 주문 정보는 마이페이지의 내 문의에서 확인할 수 있어요. 시안에서 작성한 글은 이 브라우저에 저장돼요.</p>
+              <p class="inquiry-note inquiry-status" role="status"></p>
+              <div class="inquiry-actions">
+                <a class="button outline" href="#inquiries" data-en="Back to list">목록으로</a>
+                <button class="button dark" type="submit" data-en="Post inquiry">문의 등록</button>
+              </div>
+            </form>
+          </section>
+          <article class="customer-inquiry inquiry-entry" id="customer-inquiry-entry" aria-labelledby="inquiry-entry-title" hidden>
+            <h2 id="inquiry-entry-title" tabindex="-1"></h2>
+            <p class="inquiry-entry-meta"><span id="inquiry-entry-author"></span><time id="inquiry-entry-date"></time></p>
+            <p class="inquiry-entry-message" id="inquiry-entry-message"></p>
+            <a class="button outline" href="#inquiries" data-en="Back to list">목록으로</a>
+          </article>
+        </div>
+      </div>
     </section>
     <article class="editorial-article" id="editorial-article" aria-labelledby="editorial-title" hidden>
       <header><p class="editorial-source" id="editorial-source"></p><h1 id="editorial-title" tabindex="-1"></h1></header>
@@ -465,7 +554,7 @@
         <h2 data-en="Customer support">고객 안내</h2>
         <a href="tel:+821030865286" data-en="Customer service +82 10-3086-5286">고객센터 010-3086-5286</a>
         <a href="#notices/all" data-en="Announcements">공지사항</a>
-        <a href="#inquiries" data-en="Product and delivery inquiries">상품·배송 문의</a>
+        <a href="#inquiries/write" data-en="Product and delivery inquiries">상품·배송 문의</a>
         <a href="mailto:brandplanning.ltd@gmail.com">brandplanning.ltd@gmail.com</a>
       </section>
       <section class="footer-business">

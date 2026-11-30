@@ -818,6 +818,8 @@ const cartPage = document.getElementById('cart-page');
 const cartTitle = document.getElementById('cart-title');
 const profilePage = document.getElementById('profile-page');
 const profileTitle = document.getElementById('profile-title');
+const profileInquiries = document.getElementById('profile-inquiries');
+const profileInquiriesTitle = document.getElementById('profile-inquiries-title');
 const profileLinks = document.querySelectorAll('.account-links a[href="#mypage"]');
 const wishlistList = document.getElementById('profile-wishlist-products');
 const wishlistEmpty = document.getElementById('profile-wishlist-empty');
@@ -1661,20 +1663,227 @@ document.querySelectorAll('[data-inquiry-launch]').forEach(button => {
   button.addEventListener('click', openInquiry);
 });
 
+const customerServicePage = document.getElementById('customer-service-page');
+const customerServiceTitle = document.getElementById('customer-service-title');
+const customerServiceLinks = customerServicePage.querySelectorAll('.customer-service-nav a');
+const customerQuestions = document.getElementById('customer-questions');
 const customerInquiryPage = document.getElementById('customer-inquiry-page');
-const customerInquiryTitle = document.getElementById('customer-inquiry-title');
-const customerInquiryLink = document.querySelector('.site-footer a[href="#inquiries"]');
-document.getElementById('customer-inquiry-form').append(createInquiryForm());
+const customerInquiryWrite = document.getElementById('customer-inquiry-write');
+const customerInquiryEntry = document.getElementById('customer-inquiry-entry');
+const customerInquiryForm = document.getElementById('customer-inquiry-form');
+const inquiryBoardNotice = document.getElementById('inquiry-board-notice');
+const inquiryList = document.getElementById('inquiry-list');
+const inquiryPagination = document.getElementById('inquiry-pagination');
+const storeInquiryPath = document.getElementById('store-inquiry-path');
+const storeInquiryLabel = document.getElementById('store-inquiry-label');
+const footerInquiryLink = document.querySelector('.site-footer a[href="#inquiries/write"]');
+const inquiryStoragePrefix = 'brandplanning-inquiry:';
+const temporaryInquiries = new Map();
+const exampleInquiries = INQUIRY_EXAMPLES.map(post => ({ ...post, isPublic: true, sample: true }));
+const inquiryDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', dateStyle: 'short' });
+const inquiriesPerPage = 6;
+const inquiryTopics = { product: ['상품 문의', 'Product inquiry'], delivery: ['배송 문의', 'Delivery inquiry'], other: ['기타 문의', 'Other inquiry'] };
+
+function readInquiryPosts() {
+  const posts = new Map(temporaryInquiries);
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(inquiryStoragePrefix)) continue;
+      try {
+        const post = JSON.parse(localStorage.getItem(key));
+        const id = key.slice(inquiryStoragePrefix.length);
+        if (post?.id === id && typeof post.author === 'string' && typeof post.title === 'string'
+          && typeof post.text === 'string' && typeof post.isPublic === 'boolean'
+          && Number.isFinite(post.createdAt) && !Number.isNaN(new Date(post.createdAt).getTime())) {
+          posts.set(id, post);
+        }
+      } catch { /* Skip an unreadable entry. */ }
+    }
+  } catch { /* Keep inquiries saved for this visit. */ }
+  return [...posts.values()].sort((left, right) => right.createdAt - left.createdAt);
+}
+
+function setInquiryDate(time, post) {
+  const date = new Date(post.createdAt);
+  time.dateTime = date.toISOString();
+  time.textContent = inquiryDate.format(date);
+}
+
+function inquiryRow(post) {
+  const row = document.createElement('tr');
+  const copy = row.insertCell();
+  const link = document.createElement('a');
+  link.href = '#inquiries/post/' + post.id;
+  const heading = document.createElement('span');
+  heading.className = 'inquiry-row-title';
+  const topic = Object.hasOwn(inquiryTopics, post.topic) ? inquiryTopics[post.topic] : undefined;
+  if (post.sample || !post.isPublic || topic) {
+    const badge = document.createElement('span');
+    badge.className = 'notice-category';
+    if (post.sample) setLocalized(badge, '예시', 'Sample');
+    else if (!post.isPublic) setLocalized(badge, '비공개', 'Private');
+    else setLocalized(badge, ...topic);
+    heading.append(badge);
+  }
+  const title = document.createElement('strong');
+  setLocalized(title, post.title, post.titleEn);
+  heading.append(title);
+  link.append(heading);
+  if (post.isPublic) {
+    const excerpt = document.createElement('span');
+    excerpt.className = 'inquiry-excerpt';
+    setLocalized(excerpt, post.text, post.textEn);
+    link.append(excerpt);
+  }
+  copy.append(link);
+  row.insertCell().textContent = post.author;
+  const time = document.createElement('time');
+  setInquiryDate(time, post);
+  row.insertCell().append(time);
+  return row;
+}
+
+function renderInquiryBoard(posts, requestedPage) {
+  const pageCount = Math.max(1, Math.ceil(posts.length / inquiriesPerPage));
+  const page = Math.min(requestedPage, pageCount);
+  const offset = (page - 1) * inquiriesPerPage;
+  inquiryList.replaceChildren(...posts.slice(offset, offset + inquiriesPerPage).map(inquiryRow));
+  inquiryPagination.replaceChildren();
+  function addPage(number, label, koreanLabel, englishLabel) {
+    const link = document.createElement('a');
+    link.href = number === 1 ? '#inquiries' : '#inquiries/page/' + number;
+    link.textContent = label;
+    setLocalized(link, koreanLabel, englishLabel, 'aria-label');
+    if (number === page) link.setAttribute('aria-current', 'page');
+    inquiryPagination.append(link);
+  }
+  if (page > 1) addPage(page - 1, '‹', '이전 페이지', 'Previous page');
+  const first = Math.max(1, Math.min(page - 2, pageCount - 4));
+  for (let number = first; number <= Math.min(pageCount, first + 4); number++) {
+    addPage(number, number, number + '페이지', 'Page ' + number);
+  }
+  if (page < pageCount) addPage(page + 1, '›', '다음 페이지', 'Next page');
+}
+
+function renderInquiryPage(path = '') {
+  const [view, value] = path.split('/');
+  const writing = view === 'write';
+  const posts = writing ? [] : [...readInquiryPosts(), ...exampleInquiries];
+  const post = view === 'post' ? posts.find(item => item.id === value) : undefined;
+  customerInquiryPage.hidden = writing || Boolean(post);
+  customerInquiryWrite.hidden = !writing;
+  customerInquiryEntry.hidden = !post;
+  if (writing) {
+    setLocalized(inquiryBoardNotice, '', '');
+    customerInquiryForm.elements.topic.value = value || 'product';
+    updateInquiryTopic();
+    return document.getElementById('customer-write-title');
+  }
+  if (post) {
+    const title = document.getElementById('inquiry-entry-title');
+    setLocalized(title, post.title, post.titleEn);
+    document.getElementById('inquiry-entry-author').textContent = post.author;
+    setInquiryDate(document.getElementById('inquiry-entry-date'), post);
+    setLocalized(document.getElementById('inquiry-entry-message'), post.text, post.textEn);
+    return title;
+  }
+  if (view === 'post') setLocalized(inquiryBoardNotice, '이 브라우저에서 해당 문의를 찾을 수 없어요.', 'This inquiry could not be found in this browser.');
+  renderInquiryBoard(posts, view === 'page' ? Number(value) : 1);
+  return customerServiceTitle;
+}
+
+function renderMyInquiries() {
+  const list = document.getElementById('profile-inquiries-list');
+  const posts = readInquiryPosts();
+  document.getElementById('profile-inquiries-empty').hidden = Boolean(posts.length);
+  list.hidden = !posts.length;
+  list.replaceChildren(...posts.map(post => {
+    const row = document.createElement('li');
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    const category = document.createElement('span');
+    category.className = 'notice-category';
+    setLocalized(category, ...(Object.hasOwn(inquiryTopics, post.topic) ? inquiryTopics[post.topic] : inquiryTopics.other));
+    const copy = document.createElement('span');
+    const title = document.createElement('strong');
+    title.textContent = post.title;
+    const meta = document.createElement('span');
+    meta.className = 'profile-inquiry-meta';
+    const time = document.createElement('time');
+    setInquiryDate(time, post);
+    const visibility = document.createElement('span');
+    if (post.isPublic) setLocalized(visibility, '공개', 'Public');
+    else setLocalized(visibility, '비공개', 'Private');
+    meta.append(time, visibility);
+    copy.append(title, meta);
+    summary.append(category, copy);
+    const answer = document.createElement('div');
+    answer.className = 'customer-answer';
+    if (typeof post.orderNumber === 'string' && post.orderNumber) {
+      answer.append(description('주문번호 ' + post.orderNumber, 'Order number ' + post.orderNumber));
+    }
+    if (typeof post.productName === 'string' && post.productName) {
+      answer.append(description('상품 ' + post.productName, 'Product ' + post.productName));
+    }
+    const message = description(post.text);
+    message.className = 'profile-inquiry-message';
+    answer.append(message);
+    details.append(summary, answer);
+    row.append(details);
+    return row;
+  }));
+}
+
+function updateInquiryTopic() {
+  const { topic, orderNumber, productName } = customerInquiryForm.elements;
+  orderNumber.disabled = topic.value === 'other';
+  productName.disabled = topic.value !== 'product';
+  document.getElementById('inquiry-order-field').hidden = orderNumber.disabled;
+  document.getElementById('inquiry-product-field').hidden = productName.disabled;
+}
+
+customerInquiryForm.querySelector('.inquiry-types').addEventListener('change', updateInquiryTopic);
+customerInquiryForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const { author, title, message, privateInquiry, topic, orderNumber, productName } = customerInquiryForm.elements;
+  const status = customerInquiryForm.querySelector('.inquiry-status');
+  const missing = [title, message].find(field => !field.value.trim());
+  if (missing) {
+    setLocalized(status, '제목과 문의 내용을 입력해 주세요.', 'Enter a title and message.');
+    missing.focus();
+    return;
+  }
+  const createdAt = Date.now();
+  const id = createdAt + '-' + crypto.getRandomValues(new Uint32Array(2)).join('-');
+  const post = {
+    id, createdAt, author: author.value.trim(), title: title.value.trim(),
+    text: message.value.trim(), isPublic: !privateInquiry.checked, topic: topic.value,
+    orderNumber: orderNumber.disabled ? '' : orderNumber.value.trim(),
+    productName: productName.disabled ? '' : productName.value.trim(),
+  };
+  try {
+    localStorage.setItem(inquiryStoragePrefix + id, JSON.stringify(post));
+    setLocalized(inquiryBoardNotice, '문의를 등록했어요.', 'Inquiry posted.');
+  } catch {
+    temporaryInquiries.set(id, post);
+    setLocalized(inquiryBoardNotice, '이 탭을 열어 둔 동안 문의를 볼 수 있어요.', 'Your inquiry is visible while this tab stays open.');
+  }
+  setLocalized(status, '', '');
+  customerInquiryForm.reset();
+  history.pushState(history.state, '', '#inquiries');
+  renderRoute(true);
+});
 
 function updatePageTitle() {
-  const heading = storePage.hidden ? null : storePage.querySelector(':scope > :not([hidden]) h1');
+  const heading = storePage.hidden ? null : document.getElementById(skipLink.hash.slice(1));
   document.title = heading ? heading.textContent + ' | BRAND PLANNING' : language === 'en' ? 'BRAND PLANNING' : siteTitle;
 }
 
 function updateNavCurrent(pagePath, navigationPath) {
   const [section, category] = navigationPath.split('/');
   const sectionPath = brandRoutes.has(navigationPath) || navigationPath === '#catalog/max-mara' ? '#brands/all'
-    : ['#community', '#arrivals', '#magazine', '#notices'].includes(section) ? section + '/all' : navigationPath;
+    : section === '#inquiries' ? '#customer-service'
+      : ['#community', '#arrivals', '#magazine', '#notices'].includes(section) ? section + '/all' : navigationPath;
   const arrivalsPath = section === '#arrivals' && category ? section + '/' + category : '';
   for (const link of siteNavLinks) {
     if (link.hash === pagePath) link.setAttribute('aria-current', 'page');
@@ -1705,9 +1914,14 @@ function renderRoute(moveFocus = false) {
   const showReviews = hash === '#reviews/all';
   const showMagazine = hash === '#magazine/all';
   const showNotices = hash === '#notices/all';
-  const showCustomerInquiry = hash === '#inquiries';
+  const inquiryRoute = hash.match(/^#inquiries(?:\/(write(?:\/delivery)?|page\/[1-9]\d*|post\/[a-z0-9-]+))?$/);
+  const showCustomerInquiry = Boolean(inquiryRoute);
+  const showCustomerService = hash === '#customer-service' || showCustomerInquiry;
+  const switchingCustomerTabs = !customerServicePage.hidden
+    && ((hash === '#customer-service' && customerQuestions.hidden) || (hash === '#inquiries' && !customerQuestions.hidden));
   const showCart = hash === '#cart';
   const showProfile = hash === '#mypage';
+  const showMyInquiries = hash === '#mypage/inquiries';
   const magazineEntry = magazineById.get(hash.match(/^#magazine\/(\d+)$/)?.[1]);
   const notice = noticesById.get(hash.match(/^#notices\/([a-z-]+)$/)?.[1]);
   const entry = magazineEntry || notice || arrivalEntry || communityEntry;
@@ -1715,9 +1929,11 @@ function renderRoute(moveFocus = false) {
   const wasCart = !cartPage.hidden;
   const wasProfile = !profilePage.hidden;
   const wasReviews = !reviewPage.hidden;
-  const heading = product ? detailName : checkout ? checkoutTitle : group ? collectionTitle : showCart ? cartTitle : showProfile ? profileTitle : showBrands ? brandDirectoryTitle
+  const serviceHeading = showCustomerInquiry ? renderInquiryPage(inquiryRoute[1]) : customerServiceTitle;
+  const heading = product ? detailName : checkout ? checkoutTitle : group ? collectionTitle : showCart ? cartTitle
+    : showProfile ? profileTitle : showMyInquiries ? profileInquiriesTitle : showBrands ? brandDirectoryTitle
     : showCommunity ? communityPageTitle : showArrivals ? arrivalsPageTitle : showReviews ? reviewPageTitle : showMagazine ? magazinePageTitle
-      : showNotices ? noticePageTitle : showCustomerInquiry ? customerInquiryTitle : entry ? editorialTitle : null;
+      : showNotices ? noticePageTitle : showCustomerService ? serviceHeading : entry ? editorialTitle : null;
   storePage.hidden = !heading;
   home.hidden = !storePage.hidden;
   productPage.hidden = !product;
@@ -1727,8 +1943,10 @@ function renderRoute(moveFocus = false) {
   if (showCart) cartLink.setAttribute('aria-current', 'page');
   else cartLink.removeAttribute('aria-current');
   profilePage.hidden = !showProfile;
+  profileInquiries.hidden = !showMyInquiries;
   for (const link of profileLinks) {
     if (showProfile) link.setAttribute('aria-current', 'page');
+    else if (showMyInquiries) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
   brandDirectory.hidden = !showBrands;
@@ -1737,9 +1955,18 @@ function renderRoute(moveFocus = false) {
   reviewPage.hidden = !showReviews;
   magazinePage.hidden = !showMagazine;
   noticePage.hidden = !showNotices;
-  customerInquiryPage.hidden = !showCustomerInquiry;
-  if (showCustomerInquiry) customerInquiryLink.setAttribute('aria-current', 'page');
-  else customerInquiryLink.removeAttribute('aria-current');
+  customerServicePage.hidden = !showCustomerService;
+  customerQuestions.hidden = showCustomerInquiry;
+  storeInquiryPath.hidden = !showCustomerInquiry && !showMyInquiries;
+  if (showMyInquiries) setLocalized(storeInquiryLabel, '내 문의', 'My inquiries');
+  else if (showCustomerInquiry) setLocalized(storeInquiryLabel, 'Q&A');
+  for (const link of customerServiceLinks) {
+    if (link.hash === hash) link.setAttribute('aria-current', 'page');
+    else if (showCustomerInquiry && link.hash === '#inquiries') link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+  if (hash === footerInquiryLink.hash) footerInquiryLink.setAttribute('aria-current', 'page');
+  else footerInquiryLink.removeAttribute('aria-current');
   editorialArticle.hidden = !entry;
   editorialOriginal.hidden = !arrivalEntry;
   skipLink.href = heading ? '#' + heading.id : '#main';
@@ -1764,11 +1991,12 @@ function renderRoute(moveFocus = false) {
     detailReturnHash = undefined;
     if (heading) {
       if (showArrivals) showArrivalSeries(arrivalSeries);
-      const listPath = showCart ? '#cart' : showProfile ? '#mypage' : showBrands ? '#brands/all' : showReviews ? '#reviews/all'
+      const listPath = showCart ? '#cart' : showProfile || showMyInquiries ? '#mypage' : showBrands ? '#brands/all' : showReviews ? '#reviews/all'
         : showCommunity || communityEntry ? '#community/all' : showArrivals || arrivalEntry ? arrivalHref(arrivalSeries)
-          : showNotices || notice ? '#notices/all' : showCustomerInquiry ? '#inquiries' : '#magazine/all';
+          : showNotices || notice ? '#notices/all' : showCustomerService ? '#customer-service' : '#magazine/all';
       storeParent.href = listPath;
-      const parent = entry ? notice ? noticePageTitle : communityEntry ? communityPageTitle : magazinePageTitle : heading;
+      const parent = showCustomerService ? customerServiceTitle : showMyInquiries ? profileTitle
+        : entry ? notice ? noticePageTitle : communityEntry ? communityPageTitle : magazinePageTitle : heading;
       if (arrivalEntry) setLocalized(storeParent, ARRIVAL_SERIES[arrivalSeries].title);
       else setLocalized(storeParent, parent.dataset.ko, parent.dataset.en);
       if (entry) {
@@ -1776,8 +2004,10 @@ function renderRoute(moveFocus = false) {
         if (arrivalEntry) showArrivalEntry(arrivalEntry, listPath);
         else if (communityEntry) showCommunityEntry(communityEntry, listPath);
         else showEditorialEntry(entry, listPath);
-      } else storeParent.setAttribute('aria-current', 'page');
+      } else if (showCustomerInquiry || showMyInquiries) storeParent.removeAttribute('aria-current');
+      else storeParent.setAttribute('aria-current', 'page');
       if (showCart) renderCart();
+      if (showMyInquiries) renderMyInquiries();
       if (showProfile) {
         renderWishlist();
         renderRecentlyViewedProducts(document.getElementById('profile-recent-products'), document.getElementById('profile-recent-empty'));
@@ -1790,7 +2020,7 @@ function renderRoute(moveFocus = false) {
   const pagePath = hash.split('?')[0];
   const navigationPath = product ? storeParent.hash.split('?')[0] : pagePath;
   updateNavCurrent(pagePath, navigationPath);
-  if (heading) {
+  if (heading && !switchingCustomerTabs) {
     window.scrollTo(0, 0);
     if (moveFocus) heading.focus({ preventScroll: true });
   }

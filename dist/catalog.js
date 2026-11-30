@@ -2429,6 +2429,51 @@ const NOTICE_CATEGORIES = {
   support: ['고객지원', 'Customer support'],
 };
 
+const INQUIRY_EXAMPLES = [
+  {
+    id: 'sample-1', author: 'bp_demo01', createdAt: '2026-11-30T10:00:00+09:00',
+    title: '쿠치넬리 팬츠 사이즈 문의', titleEn: 'Cucinelli trousers sizing',
+    text: '평소 이탈리아 48 사이즈를 입고 있는데 이 제품도 같은 사이즈로 보면 될까요?',
+    textEn: 'I usually wear an Italian 48. Would you suggest the same size for these trousers?',
+  },
+  {
+    id: 'sample-2', author: 'bp_demo02', createdAt: '2026-11-29T10:00:00+09:00',
+    title: '로로피아나 로퍼 재고 문의', titleEn: 'Loro Piana loafer availability',
+    text: '상세 페이지에서 본 로퍼의 42 사이즈를 주문할 수 있는지 궁금합니다.',
+    textEn: 'Can I order the loafers on the product page in size 42?',
+  },
+  {
+    id: 'sample-3', author: 'bp_demo03', createdAt: '2026-11-28T10:00:00+09:00',
+    title: '토트백 스트랩 문의', titleEn: 'Tote bag strap question',
+    text: '상품 사진에서 본 토트백에 숄더 스트랩이 포함되어 있는지 확인 부탁드립니다.',
+    textEn: 'Could you confirm whether the tote bag pictured comes with a shoulder strap?',
+  },
+  {
+    id: 'sample-4', author: 'bp_demo04', createdAt: '2026-11-27T10:00:00+09:00',
+    title: '당일출고 상품 배송 문의', titleEn: 'Question about same-day dispatch',
+    text: '당일출고 메뉴에 있는 상품의 출고 일정을 확인하고 싶습니다.',
+    textEn: 'I’d like to check the dispatch schedule for an item in the same-day dispatch section.',
+  },
+  {
+    id: 'sample-5', author: 'bp_demo05', createdAt: '2026-11-26T10:00:00+09:00',
+    title: '재킷 안감과 두께 문의', titleEn: 'Jacket lining and weight',
+    text: '재킷에 전체 안감이 들어가 있는지, 간절기에 입기 적당한 두께인지 궁금합니다.',
+    textEn: 'Is the jacket fully lined, and is it light enough to wear between seasons?',
+  },
+  {
+    id: 'sample-6', author: 'bp_demo06', createdAt: '2026-11-25T10:00:00+09:00',
+    title: '위클리 상품 주문 마감 문의', titleEn: 'Weekly order deadline',
+    text: '장바구니에 담은 위클리 상품을 언제까지 주문할 수 있는지 확인 부탁드립니다.',
+    textEn: 'Could you confirm the order deadline for the Weekly item in my cart?',
+  },
+  {
+    id: 'sample-7', author: 'bp_demo07', createdAt: '2026-11-24T10:00:00+09:00',
+    title: '니트 실측 문의', titleEn: 'Knitwear measurements',
+    text: '니트 M 사이즈의 가슴 단면과 총장을 확인할 수 있을까요?',
+    textEn: 'Could you share the chest width and total length of the knit in size M?',
+  },
+];
+
 const NOTICES = [
   {
     "id": "weekly-deadline",
