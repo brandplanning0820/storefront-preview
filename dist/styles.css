@@ -141,6 +141,7 @@ img { display: block; max-width: 100%; }
 }
 
 .hero { position: relative; --controls-height: 44px; }
+.hero-track, .review-stage { touch-action: pan-y pinch-zoom; }
 .hero-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .hero-track::-webkit-scrollbar { display: none; }
 .hero-slide { position: relative; display: block; flex: 0 0 100%; aspect-ratio: 24 / 5; scroll-snap-align: start; scroll-snap-stop: always; background: #f1efec; }

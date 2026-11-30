@@ -2230,7 +2230,47 @@ function syncHeroControls() {
 }
 
 function carouselInUse(carousel) {
-  return carousel.querySelector(':focus-visible') || (hoverPointer.matches && carousel.matches(':hover'));
+  return carousel.querySelector('[data-carousel-touching], :focus-visible')
+    || (hoverPointer.matches && carousel.matches(':hover'));
+}
+
+function enableCarouselSwipe(surface, move, schedule, interrupt) {
+  let touch;
+  let suppressClick = false;
+
+  surface.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary) return;
+    suppressClick = false;
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+    touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    surface.dataset.carouselTouching = '';
+    interrupt?.();
+    schedule();
+  });
+
+  function finishSwipe(event) {
+    if (touch?.id !== event.pointerId) return;
+    const x = event.clientX - touch.x;
+    const y = event.clientY - touch.y;
+    touch = undefined;
+    delete surface.dataset.carouselTouching;
+
+    if (event.type === 'pointerup' && Math.abs(x) >= 12 && Math.abs(x) > Math.abs(y) * 1.2) {
+      suppressClick = true;
+      const swipeDistance = Math.min(64, Math.max(32, surface.clientWidth * .12));
+      if (Math.abs(x) >= swipeDistance) move(x < 0 ? 1 : -1);
+    }
+    schedule();
+  }
+
+  surface.addEventListener('pointerup', finishSwipe);
+  surface.addEventListener('pointercancel', finishSwipe);
+  surface.addEventListener('click', (event) => {
+    if (!suppressClick || event.detail === 0) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, { capture: true });
 }
 
 function scheduleHero() {
@@ -2280,6 +2320,14 @@ function interruptHeroMove() {
   scheduleHero();
 }
 
+function pauseHeroForSwipe() {
+  if (heroDestination === undefined) return;
+  const position = Math.round(heroTrack.scrollLeft / heroWidth);
+  heroDestination = undefined;
+  heroTrack.scrollTo({ left: heroWidth * position, behavior: 'instant' });
+  settleHero();
+}
+
 function sizeHero() {
   const width = heroTrack.getBoundingClientRect().width;
   if (width === heroWidth) return;
@@ -2301,9 +2349,7 @@ if ('onscrollend' in heroTrack) {
     heroScrollTimeout = window.setTimeout(settleHero, 150);
   }, { passive: true });
 }
-heroTrack.addEventListener('pointerdown', (event) => {
-  if (event.pointerType !== 'mouse') interruptHeroMove();
-});
+enableCarouselSwipe(heroTrack, (step) => moveHero({ step }), scheduleHero, pauseHeroForSwipe);
 heroTrack.addEventListener('wheel', (event) => {
   if (event.deltaX || event.shiftKey) interruptHeroMove();
 }, { passive: true });
@@ -2471,6 +2517,7 @@ function moveReviews(step) {
 document.querySelectorAll('[data-review-step]').forEach((button) => {
   button.addEventListener('click', () => moveReviews(Number(button.dataset.reviewStep)));
 });
+enableCarouselSwipe(reviewStage, moveReviews, scheduleReview);
 const reviewObserver = new IntersectionObserver(([entry]) => {
   reviewVisible = entry.intersectionRatio >= 0.2;
   scheduleReview();
